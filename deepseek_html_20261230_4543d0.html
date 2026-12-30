@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Jarvis</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Sidebar -->
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <button id="newChatBtn" class="new-chat-btn">
+          <span>+</span> گفتگوی جدید
+        </button>
+      </div>
+      <div id="chatList" class="chat-list"></div>
+      <div class="sidebar-footer">
+        <button id="settingsBtn" class="footer-btn">⚙️ تنظیمات</button>
+        <button id="exportBtn" class="footer-btn">⬇️ خروجی</button>
+        <button id="importBtn" class="footer-btn">⬆️ ورودی</button>
+        <button id="installBtn" class="footer-btn hidden">📲 نصب</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main id="main">
+      <header class="topbar">
+        <button id="menuBtn" class="icon-btn">☰</button>
+        <h1 id="chatTitle">Jarvis</h1>
+        <button id="clearBtn" class="icon-btn" title="پاک کردن">🗑️</button>
+      </header>
+
+      <div id="messages" class="messages"></div>
+
+      <div class="composer-wrap">
+        <div class="composer">
+          <textarea id="input" placeholder="پیامت رو بنویس..." rows="1"></textarea>
+          <button id="sendBtn" class="send-btn" disabled>➤</button>
+        </div>
+        <div class="composer-hint">Enter = ارسال · Shift+Enter = خط جدید</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>⚙️ تنظیمات API</h2>
+        <button id="closeSettings" class="close-btn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-desc">
+          API خودت رو اینجا وارد کن. اطلاعات فقط در مرورگر خودت ذخیره می‌شه.
+        </p>
+
+        <label for="cfgEndpoint">API Endpoint <span class="req">*</span></label>
+        <input id="cfgEndpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions" dir="ltr" />
+
+        <label for="cfgApiKey">API Key</label>
+        <input id="cfgApiKey" type="password" placeholder="sk-..." dir="ltr" />
+        <small class="hint">اگه API‌ت نیازی به کلید نداره خالی بذار</small>
+
+        <label for="cfgModel">Model</label>
+        <input id="cfgModel" type="text" placeholder="gpt-4o-mini" dir="ltr" />
+
+        <label for="cfgSystem">System Prompt</label>
+        <textarea id="cfgSystem" rows="3" placeholder="You are Jarvis, a helpful AI assistant..."></textarea>
+
+        <div class="row">
+          <div class="col">
+            <label for="cfgTemp">Temperature</label>
+            <input id="cfgTemp" type="number" min="0" max="2" step="0.1" value="0.7" dir="ltr" />
+          </div>
+          <div class="col">
+            <label for="cfgMaxTokens">Max Tokens</label>
+            <input id="cfgMaxTokens" type="number" min="128" max="32000" step="1" value="4096" dir="ltr" />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="cfgStream" type="checkbox" checked />
+          <span>فعال‌سازی Streaming (نمایش تدریجی)</span>
+        </label>
+
+        <div class="preset-row">
+          <span class="preset-label">پیش‌تنظیم‌های آماده:</span>
+          <button type="button" class="preset-btn" data-preset="openai">OpenAI</button>
+          <button type="button" class="preset-btn" data-preset="openrouter">OpenRouter</button>
+          <button type="button" class="preset-btn" data-preset="groq">Groq</button>
+          <button type="button" class="preset-btn" data-preset="ollama">Ollama</button>
+        </div>
+
+        <div id="testResult" class="test-result hidden"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="testBtn" class="btn-secondary">🔌 تست اتصال</button>
+        <div class="spacer"></div>
+        <button id="cancelSettings" class="btn-secondary">انصراف</button>
+        <button id="saveSettings" class="btn-primary">💾 ذخیره</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay hidden"></div>
+  <input type="file" id="importFile" accept=".json" hidden />
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.9/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-json.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-bash.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-typescript.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-css.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-markup.min.js"></script>
+
+  <script src="./app.js"></script>
+</body>
+</html>
